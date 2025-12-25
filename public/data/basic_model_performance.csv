@@ -1,0 +1,9 @@
+模型名称,准确率,性能等级
+RandomForest,100%,高性能
+GradientBoosting,100%,高性能
+GaussianNB,100%,高性能
+LDA,100%,高性能
+KNN,62.71%,中等性能
+SVC,53.56%,中等性能
+LogisticRegression,33.90%,低性能
+AdaBoost,34.92%,低性能

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>护肤品推荐系统</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>护肤品推荐系统</h1>
+            <p>基于您的肤质需求，为您推荐最适合的护肤品</p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#home" class="active">首页</a></li>
+                <li><a href="#recommend">智能推荐</a></li>
+                <li><a href="#categories">分类浏览</a></li>
+                <li><a href="#analysis">数据分析</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="section">
+            <div class="container">
+                <div class="intro-section">
+                    <h2>欢迎使用护肤品推荐系统</h2>
+                    <p>我们的系统基于专业数据集，根据您的肤质特点，为您精准推荐最适合的护肤品产品。</p>
+                    <div class="feature-cards">
+                        <div class="card">
+                            <h3>精准匹配</h3>
+                            <p>根据您的肤质类型（混合性、干性、中性、油性、敏感性）推荐最适合的产品</p>
+                        </div>
+                        <div class="card">
+                            <h3>全面分析</h3>
+                            <p>提供产品成分分析和价格区间建议，帮助您做出明智选择</p>
+                        </div>
+                        <div class="card">
+                            <h3>用户评分</h3>
+                            <p>展示真实用户评分，让您了解产品的实际效果反馈</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommend" class="section">
+            <div class="container">
+                <h2>智能推荐</h2>
+                <div class="recommend-form">
+                    <div class="skin-type-selection">
+                        <h3>选择您的肤质类型</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="combination" value="Combination"> 混合性</label>
+                            <label><input type="checkbox" id="dry" value="Dry"> 干性</label>
+                            <label><input type="checkbox" id="normal" value="Normal"> 中性</label>
+                            <label><input type="checkbox" id="oily" value="Oily"> 油性</label>
+                            <label><input type="checkbox" id="sensitive" value="Sensitive"> 敏感性</label>
+                        </div>
+                    </div>
+                    <div class="category-selection">
+                        <h3>选择产品类别</h3>
+                        <select id="product-category">
+                            <option value="all">全部类别</option>
+                            <option value="Moisturizer">保湿面霜</option>
+                            <option value="Cleanser">洁面产品</option>
+                            <option value="Serum">精华液</option>
+                            <option value="Sunscreen">防晒霜</option>
+                            <option value="Mask">面膜</option>
+                        </select>
+                    </div>
+                    <div class="price-range">
+                        <h3>价格区间</h3>
+                        <input type="range" id="price-min" min="1" max="300" value="1">
+                        <input type="range" id="price-max" min="1" max="300" value="300">
+                        <div class="price-display">
+                            <span>¥<span id="min-price">1</span></span>
+                            <span>¥<span id="max-price">300</span></span>
+                        </div>
+                    </div>
+                    <button id="recommend-btn" class="btn-primary">获取推荐</button>
+                </div>
+                <div id="recommendations" class="product-grid">
+                    <!-- 推荐结果将在这里显示 -->
+                </div>
+            </div>
+        </section>
+
+        <section id="categories" class="section">
+            <div class="container">
+                <h2>分类浏览</h2>
+                <div class="category-tabs">
+                    <button class="tab-btn active" data-category="all">全部产品</button>
+                    <button class="tab-btn" data-category="Moisturizer">保湿面霜</button>
+                    <button class="tab-btn" data-category="Cleanser">洁面产品</button>
+                    <button class="tab-btn" data-category="Serum">精华液</button>
+                    <button class="tab-btn" data-category="Sunscreen">防晒霜</button>
+                    <button class="tab-btn" data-category="Mask">面膜</button>
+                </div>
+                <div id="category-products" class="product-grid">
+                    <!-- 分类产品将在这里显示 -->
+                </div>
+            </div>
+        </section>
+
+        <section id="analysis" class="section">
+            <div class="container">
+                <h2>数据分析</h2>
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="priceRangeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 化妆品推荐系统 - 基于专业数据集提供智能推荐</p>
+        </div>
+    </footer>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="product-details">
+                <!-- 产品详情将在这里显示 -->
+            </div>
+        </div>
+    </div>
+    
+        <!-- 外部 JavaScript 文件 -->
+        <script src="js/dataProcessor.js"></script>
+        <script src="js/recommender.js"></script>
+        <script src="js/web_optimizer.js"></script>
+        <script src="js/main.js"></script>
+    </body>
+</html>

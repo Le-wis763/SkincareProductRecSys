@@ -1,0 +1,68 @@
+{
+  "feature_columns": [
+    "Price",
+    "Rank",
+    "price_log",
+    "price_robust_scaled",
+    "price_bin",
+    "rank_normalized",
+    "rank_level",
+    "brand_frequency",
+    "brand_frequency_norm",
+    "ingredients_length",
+    "ingredients_word_count",
+    "ingredients_unique_words",
+    "max_concentration",
+    "has_concentration_info",
+    "multi_skin_compatibility",
+    "skin_compatibility_score",
+    "price_rank_ratio",
+    "price_rank_product",
+    "brand_price_ratio",
+    "label_frequency",
+    "label_frequency_norm",
+    "label_rarity",
+    "has_hyaluronic_acid",
+    "has_retinol",
+    "has_vitamin_c",
+    "has_niacinamide",
+    "has_salicylic_acid",
+    "has_glycolic_acid",
+    "has_ceramides",
+    "has_peptides",
+    "has_spf",
+    "has_concentration_info",
+    "Combination",
+    "Dry",
+    "Normal",
+    "Oily",
+    "Sensitive"
+  ],
+  "original_columns": [
+    "Label",
+    "Brand",
+    "Name",
+    "Price",
+    "Rank",
+    "Ingredients",
+    "Combination",
+    "Dry",
+    "Normal",
+    "Oily",
+    "Sensitive"
+  ],
+  "data_shape": {
+    "original": [
+      1472,
+      11
+    ],
+    "processed": [
+      1472,
+      40
+    ],
+    "features": [
+      1472,
+      37
+    ]
+  }
+}

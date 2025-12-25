@@ -1,0 +1,247 @@
+开始运行化妆品数据处理器...
+===== 化妆品推荐系统 - Embedding+MLP模型 ====
+数据集路径: f:\java\化妆品推荐系统\数据集\cosmatics dataset.csv
+文件大小: 1122.47 KB
+正在加载数据集: f:\java\化妆品推荐系统\数据集\cosmatics dataset.csv
+数据集加载成功! 形状: (1472, 11)
+列名: ['Label', 'Brand', 'Name', 'Price', 'Rank', 'Ingredients', 'Combination', 'Dry', 'Normal', 'Oily', 'Sensitive']
+前5行数据:
+         Label           Brand  ... Oily  Sensitive
+0  Moisturizer          LA MER  ...    1          1
+1  Moisturizer           SK-II  ...    1          1
+2  Moisturizer  DRUNK ELEPHANT  ...    1          0
+3  Moisturizer          LA MER  ...    1          1
+4  Moisturizer    IT COSMETICS  ...    1          1
+
+[5 rows x 11 columns]
+开始数据预处理...
+数据基本信息:
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 1472 entries, 0 to 1471
+Data columns (total 11 columns):
+ #   Column       Non-Null Count  Dtype  
+---  ------       --------------  -----  
+ 0   Label        1472 non-null   object 
+ 1   Brand        1472 non-null   object 
+ 2   Name         1472 non-null   object 
+ 3   Price        1472 non-null   int64  
+ 4   Rank         1472 non-null   float64
+ 5   Ingredients  1472 non-null   object 
+ 6   Combination  1472 non-null   int64  
+ 7   Dry          1472 non-null   int64  
+ 8   Normal       1472 non-null   int64  
+ 9   Oily         1472 non-null   int64  
+ 10  Sensitive    1472 non-null   int64  
+dtypes: float64(1), int64(6), object(4)
+memory usage: 126.6+ KB
+None
+重命名后的列: ['Category', 'Brand', 'Name', 'Price', 'Rating', 'Ingredients', 'Feature_1', 'Feature_2', 'Feature_3', 'Feature_4', 'Feature_5']
+缺失值统计:
+Category       0
+Brand          0
+Name           0
+Price          0
+Rating         0
+Ingredients    0
+Feature_1      0
+Feature_2      0
+Feature_3      0
+Feature_4      0
+Feature_5      0
+dtype: int64
+基于评分中位数 4.3 创建二分类目标
+数据预处理完成!
+准备模型特征...
+类别特征: ['Category', 'Brand']
+数值特征: ['Price', 'Ingredient_Count', 'Has_Water', 'Has_Glycerin', 'Has_Sodium', 'Has_Acid', 'Has_Oil']
+初始化Embedding+MLP模型...
+确定样本数量: 1472
+编码类别特征 Category: 6 个类别
+编码类别特征 Brand: 116 个类别
+添加数值特征 Price
+添加数值特征 Ingredient_Count
+添加数值特征 Has_Water
+添加数值特征 Has_Glycerin
+添加数值特征 Has_Sodium
+添加数值特征 Has_Acid
+添加数值特征 Has_Oil
+目标变量形状: (1472,)
+目标变量编码为 2 个类别
+特征 Category 的Embedding大小: 2
+特征 Brand 的Embedding大小: 10
+特征数量: 3, 目标变量形状: (1472,)
+特征 0 形状: (1472, 1)
+特征 1 形状: (1472, 1)
+特征 2 形状: (1472, 7)
+训练集大小: 1178, 测试集大小: 294
+类别特征维度: [6, 116]
+构建模型...
+C:\Users\Lewis\AppData\Roaming\Python\Python312\site-packages\keras\src\layers\core\embedding.py:97: UserWarning: Argument `input_length` is deprecated. Just remove it.
+  warnings.warn(
+模型结构:
+Model: "functional"
+┏━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)           ┃ Output Shape        ┃     Param # ┃ Connected to         ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ cat_input_0            │ (None, 1)           │           0 │ -                    │
+│ (InputLayer)           │                     │             │                      │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ cat_input_1            │ (None, 1)           │           0 │ -                    │
+│ (InputLayer)           │                     │             │                      │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ embedding_0            │ (None, 1, 2)        │          12 │ cat_input_0[0][0]    │
+│ (Embedding)            │                     │             │                      │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ embedding_1            │ (None, 1, 10)       │       1,160 │ cat_input_1[0][0]    │
+│ (Embedding)            │                     │             │                      │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ flatten (Flatten)      │ (None, 2)           │           0 │ embedding_0[0][0]    │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ flatten_1 (Flatten)    │ (None, 10)          │           0 │ embedding_1[0][0]    │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ numeric_input          │ (None, 7)           │           0 │ -                    │
+│ (InputLayer)           │                     │             │                      │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ concatenate            │ (None, 19)          │           0 │ flatten[0][0],       │
+│ (Concatenate)          │                     │             │ flatten_1[0][0],     │
+│                        │                     │             │ numeric_input[0][0]  │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ dense (Dense)          │ (None, 128)         │       2,560 │ concatenate[0][0]    │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ dropout (Dropout)      │ (None, 128)         │           0 │ dense[0][0]          │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ dense_1 (Dense)        │ (None, 64)          │       8,256 │ dropout[0][0]        │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ dropout_1 (Dropout)    │ (None, 64)          │           0 │ dense_1[0][0]        │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ dense_2 (Dense)        │ (None, 32)          │       2,080 │ dropout_1[0][0]      │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ dropout_2 (Dropout)    │ (None, 32)          │           0 │ dense_2[0][0]        │
+├────────────────────────┼─────────────────────┼─────────────┼──────────────────────┤
+│ output (Dense)         │ (None, 1)           │          33 │ dropout_2[0][0]      │
+└────────────────────────┴─────────────────────┴─────────────┴──────────────────────┘
+ Total params: 14,101 (55.08 KB)
+ Trainable params: 14,101 (55.08 KB)
+ Non-trainable params: 0 (0.00 B)
+开始训练模型...
+训练过程中出错: cannot access local variable 'epochs' where it is not associated with a value
+尝试使用更简单的模型配置...
+训练数据形状 - X特征数量: 3, y形状: (1178,)
+Epoch 1/5
+
+[1m 1/67[0m [37m━━━━━━━━━━━━━━━━━━━━[0m [1m1:36[0m 1s/step - accuracy: 0.4375 - loss: 0.7430
+[1m41/67[0m [32m━━━━━━━━━━━━[0m[37m━━━━━━━━[0m [1m0s[0m 1ms/step - accuracy: 0.4981 - loss: 0.7007 
+[1m67/67[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m2s[0m 5ms/step - accuracy: 0.4991 - loss: 0.7018 - val_accuracy: 0.5763 - val_loss: 0.6775
+Epoch 2/5
+
+[1m 1/67[0m [37m━━━━━━━━━━━━━━━━━━━━[0m [1m1s[0m 26ms/step - accuracy: 0.6250 - loss: 0.6912
+[1m48/67[0m [32m━━━━━━━━━━━━━━[0m[37m━━━━━━[0m [1m0s[0m 1ms/step - accuracy: 0.5438 - loss: 0.6870 
+[1m67/67[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 2ms/step - accuracy: 0.5198 - loss: 0.6970 - val_accuracy: 0.6356 - val_loss: 0.6741
+Epoch 3/5
+
+[1m 1/67[0m [37m━━━━━━━━━━━━━━━━━━━━[0m [1m1s[0m 27ms/step - accuracy: 0.6250 - loss: 0.6374
+[1m48/67[0m [32m━━━━━━━━━━━━━━[0m[37m━━━━━━[0m [1m0s[0m 1ms/step - accuracy: 0.5256 - loss: 0.6904 
+[1m67/67[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 2ms/step - accuracy: 0.5377 - loss: 0.6952 - val_accuracy: 0.6271 - val_loss: 0.6842
+Epoch 4/5
+
+[1m 1/67[0m [37m━━━━━━━━━━━━━━━━━━━━[0m [1m1s[0m 25ms/step - accuracy: 0.6875 - loss: 0.6622
+[1m53/67[0m [32m━━━━━━━━━━━━━━━[0m[37m━━━━━[0m [1m0s[0m 982us/step - accuracy: 0.5547 - loss: 0.6809
+[1m67/67[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 2ms/step - accuracy: 0.5519 - loss: 0.6853 - val_accuracy: 0.5424 - val_loss: 0.6913
+Epoch 5/5
+
+[1m 1/67[0m [37m━━━━━━━━━━━━━━━━━━━━[0m [1m1s[0m 23ms/step - accuracy: 0.4375 - loss: 0.6847
+[1m50/67[0m [32m━━━━━━━━━━━━━━[0m[37m━━━━━━[0m [1m0s[0m 1ms/step - accuracy: 0.5711 - loss: 0.6862 
+[1m67/67[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 2ms/step - accuracy: 0.5632 - loss: 0.6899 - val_accuracy: 0.6017 - val_loss: 0.6839
+评估模型性能...
+
+[1m 1/10[0m [32m━━[0m[37m━━━━━━━━━━━━━━━━━━[0m [1m0s[0m 23ms/step - accuracy: 0.6250 - loss: 0.6826
+[1m10/10[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 3ms/step - accuracy: 0.5680 - loss: 0.6811 
+
+[1m 1/10[0m [32m━━[0m[37m━━━━━━━━━━━━━━━━━━[0m [1m0s[0m 61ms/step
+[1m10/10[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 8ms/step 
+[1m10/10[0m [32m━━━━━━━━━━━━━━━━━━━━[0m[37m[0m [1m0s[0m 10ms/step
+C:\Users\Lewis\AppData\Roaming\Python\Python312\site-packages\sklearn\metrics\_classification.py:1731: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+C:\Users\Lewis\AppData\Roaming\Python\Python312\site-packages\sklearn\metrics\_classification.py:1731: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+C:\Users\Lewis\AppData\Roaming\Python\Python312\site-packages\sklearn\metrics\_classification.py:1731: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+准确率: 0.5204
+分类报告:
+              precision    recall  f1-score   support
+
+           0       0.52      1.00      0.68       153
+           1       0.00      0.00      0.00       141
+
+    accuracy                           0.52       294
+   macro avg       0.26      0.50      0.34       294
+weighted avg       0.27      0.52      0.36       294
+
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 36718 (\N{CJK UNIFIED IDEOGRAPH-8F6E}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 25968 (\N{CJK UNIFIED IDEOGRAPH-6570}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 25439 (\N{CJK UNIFIED IDEOGRAPH-635F}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 22833 (\N{CJK UNIFIED IDEOGRAPH-5931}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 27169 (\N{CJK UNIFIED IDEOGRAPH-6A21}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 22411 (\N{CJK UNIFIED IDEOGRAPH-578B}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 35757 (\N{CJK UNIFIED IDEOGRAPH-8BAD}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 32451 (\N{CJK UNIFIED IDEOGRAPH-7EC3}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 39564 (\N{CJK UNIFIED IDEOGRAPH-9A8C}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 35777 (\N{CJK UNIFIED IDEOGRAPH-8BC1}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 20934 (\N{CJK UNIFIED IDEOGRAPH-51C6}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 30830 (\N{CJK UNIFIED IDEOGRAPH-786E}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+f:\java\化妆品推荐系统\embedding_mlp_model.py:364: UserWarning: Glyph 29575 (\N{CJK UNIFIED IDEOGRAPH-7387}) missing from font(s) DejaVu Sans.
+  plt.tight_layout()
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 25439 (\N{CJK UNIFIED IDEOGRAPH-635F}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 22833 (\N{CJK UNIFIED IDEOGRAPH-5931}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 27169 (\N{CJK UNIFIED IDEOGRAPH-6A21}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 22411 (\N{CJK UNIFIED IDEOGRAPH-578B}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 36718 (\N{CJK UNIFIED IDEOGRAPH-8F6E}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 25968 (\N{CJK UNIFIED IDEOGRAPH-6570}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 35757 (\N{CJK UNIFIED IDEOGRAPH-8BAD}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 32451 (\N{CJK UNIFIED IDEOGRAPH-7EC3}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 39564 (\N{CJK UNIFIED IDEOGRAPH-9A8C}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 35777 (\N{CJK UNIFIED IDEOGRAPH-8BC1}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 20934 (\N{CJK UNIFIED IDEOGRAPH-51C6}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 30830 (\N{CJK UNIFIED IDEOGRAPH-786E}) missing from font(s) DejaVu Sans.
+  func(*args)
+C:\Program Files\Python312\Lib\tkinter\__init__.py:861: UserWarning: Glyph 29575 (\N{CJK UNIFIED IDEOGRAPH-7387}) missing from font(s) DejaVu Sans.
+  func(*args)
+训练历史已保存为 training_history.png
+发生错误: Invalid filepath extension for saving. Please add either a `.keras` extension for the native Keras format (recommended) or a `.h5` extension. Use `model.export(filepath)` if you want to export a SavedModel for use with TFLite/TFServing/etc. Received: filepath=cosmetics_embedding_mlp_model.
+Traceback (most recent call last):
+  File "f:\java\化妆品推荐系统\cosmetics_data_processor.py", line 472, in main
+    model, results = train_cosmetics_model(data_dict, categorical_cols, numeric_cols, target_col)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "f:\java\化妆品推荐系统\cosmetics_data_processor.py", line 379, in train_cosmetics_model
+    model.save_model(model_path)
+  File "f:\java\化妆品推荐系统\embedding_mlp_model.py", line 378, in save_model
+    self.model.save(path)
+  File "C:\Users\Lewis\AppData\Roaming\Python\Python312\site-packages\keras\src\utils\traceback_utils.py", line 122, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "C:\Users\Lewis\AppData\Roaming\Python\Python312\site-packages\keras\src\saving\saving_api.py", line 114, in save_model
+    raise ValueError(
+ValueError: Invalid filepath extension for saving. Please add either a `.keras` extension for the native Keras format (recommended) or a `.h5` extension. Use `model.export(filepath)` if you want to export a SavedModel for use with TFLite/TFServing/etc. Received: filepath=cosmetics_embedding_mlp_model.
+模型训练完成!

@@ -1,0 +1,138 @@
+{
+  "best_params": {
+    "hidden_layers": [
+      256,
+      128,
+      64
+    ],
+    "dropout_rate": 0.4,
+    "learning_rate": 0.0005
+  },
+  "best_score": 0.3743131458759308,
+  "all_results": [
+    {
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "dropout_rate": 0.3,
+      "learning_rate": 0.0005,
+      "avg_accuracy": 0.33831830819447833,
+      "std_accuracy": 0.015306584271681436
+    },
+    {
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "dropout_rate": 0.3,
+      "learning_rate": 0.001,
+      "avg_accuracy": 0.3566385507583618,
+      "std_accuracy": 0.02046385381851306
+    },
+    {
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "dropout_rate": 0.4,
+      "learning_rate": 0.0005,
+      "avg_accuracy": 0.33626500765482586,
+      "std_accuracy": 0.042662018304906194
+    },
+    {
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "dropout_rate": 0.4,
+      "learning_rate": 0.001,
+      "avg_accuracy": 0.35323580106099445,
+      "std_accuracy": 0.026739903186798995
+    },
+    {
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout_rate": 0.3,
+      "learning_rate": 0.0005,
+      "avg_accuracy": 0.35121575991312665,
+      "std_accuracy": 0.03894777665201163
+    },
+    {
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout_rate": 0.3,
+      "learning_rate": 0.001,
+      "avg_accuracy": 0.37091593941052753,
+      "std_accuracy": 0.011745467585057696
+    },
+    {
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout_rate": 0.4,
+      "learning_rate": 0.0005,
+      "avg_accuracy": 0.3471507628758748,
+      "std_accuracy": 0.018763547045093008
+    },
+    {
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout_rate": 0.4,
+      "learning_rate": 0.001,
+      "avg_accuracy": 0.36071324348449707,
+      "std_accuracy": 0.02206604245089818
+    },
+    {
+      "hidden_layers": [
+        256,
+        128,
+        64
+      ],
+      "dropout_rate": 0.3,
+      "learning_rate": 0.0005,
+      "avg_accuracy": 0.36547930041948956,
+      "std_accuracy": 0.022421781639886593
+    },
+    {
+      "hidden_layers": [
+        256,
+        128,
+        64
+      ],
+      "dropout_rate": 0.3,
+      "learning_rate": 0.001,
+      "avg_accuracy": 0.36683154106140137,
+      "std_accuracy": 0.026183811600735612
+    },
+    {
+      "hidden_layers": [
+        256,
+        128,
+        64
+      ],
+      "dropout_rate": 0.4,
+      "learning_rate": 0.0005,
+      "avg_accuracy": 0.3743131458759308,
+      "std_accuracy": 0.013336495356802688
+    },
+    {
+      "hidden_layers": [
+        256,
+        128,
+        64
+      ],
+      "dropout_rate": 0.4,
+      "learning_rate": 0.001,
+      "avg_accuracy": 0.34713136156400043,
+      "std_accuracy": 0.0369113604639108
+    }
+  ]
+}

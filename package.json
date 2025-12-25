@@ -1,0 +1,16 @@
+{
+  "name": "cosmetic-recommendation-system",
+  "version": "1.0.0",
+  "description": "化妆品推荐系统 - 结合深度学习模型的前端应用",
+  "main": "js/main.js",
+  "scripts": {
+    "start": "python recommendation_api.py",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0"
+  },
+  "devDependencies": {},
+  "author": "",
+  "license": "ISC"
+}

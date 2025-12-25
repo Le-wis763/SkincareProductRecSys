@@ -1,0 +1,50 @@
+===== 模型融合系统日志 =====
+构建基础模型...
+已构建 8 个基础模型
+训练基础模型...
+训练模型: RandomForest
+RandomForest - 训练准确率: 1.0000, 测试准确率: 1.0000
+RandomForest - 训练F1分数: 1.0000, 测试F1分数: 1.0000
+RandomForest - 训练时间: 0.2261秒
+训练模型: GradientBoosting
+GradientBoosting - 训练准确率: 1.0000, 测试准确率: 1.0000
+GradientBoosting - 训练F1分数: 1.0000, 测试F1分数: 1.0000
+GradientBoosting - 训练时间: 1.9512秒
+训练模型: AdaBoost
+AdaBoost - 训练准确率: 0.3492, 测试准确率: 0.3492
+AdaBoost - 训练F1分数: 0.1820, 测试F1分数: 0.1821
+AdaBoost - 训练时间: 0.1613秒
+训练模型: LogisticRegression
+LogisticRegression - 训练准确率: 0.3670, 测试准确率: 0.3390
+LogisticRegression - 训练F1分数: 0.3493, 测试F1分数: 0.3139
+LogisticRegression - 训练时间: 0.0395秒
+训练模型: SVC
+SVC - 训练准确率: 0.5319, 测试准确率: 0.5356
+SVC - 训练F1分数: 0.5245, 测试F1分数: 0.5203
+SVC - 训练时间: 0.3968秒
+训练模型: KNN
+KNN - 训练准确率: 0.7392, 测试准确率: 0.6271
+KNN - 训练F1分数: 0.7398, 测试F1分数: 0.6297
+KNN - 训练时间: 0.0035秒
+训练模型: GaussianNB
+GaussianNB - 训练准确率: 1.0000, 测试准确率: 1.0000
+GaussianNB - 训练F1分数: 1.0000, 测试F1分数: 1.0000
+GaussianNB - 训练时间: 0.0040秒
+训练模型: LDA
+LDA - 训练准确率: 1.0000, 测试准确率: 1.0000
+LDA - 训练F1分数: 1.0000, 测试F1分数: 1.0000
+LDA - 训练时间: 0.1051秒
+已构建 8 个基础模型
+训练融合模型...
+训练模型: HardVoting
+HardVoting - 训练准确率: 1.0000, 测试准确率: 1.0000
+HardVoting - 训练F1分数: 1.0000, 测试F1分数: 1.0000
+HardVoting - 训练时间: 2.8152秒
+训练模型: SoftVoting
+SoftVoting - 训练准确率: 1.0000, 测试准确率: 1.0000
+SoftVoting - 训练F1分数: 1.0000, 测试F1分数: 1.0000
+SoftVoting - 训练时间: 2.9194秒
+训练模型: Stacking
+融合模型训练失败: "None of [Index([   0,    1,    4,    5,    7,    8,    9,   11,   13,   14,\n       ...\n       1161, 1162, 1165, 1166, 1167, 1171, 1173, 1174, 1175, 1176],\n      dtype='int32', length=784)] are in the [columns]"
+结果已保存到: results\fusion_results.json
+结果保存失败: 'Stacking'

@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+env\/
+venv\/
+ENV/
+ENV\/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Model files
+*.pkl
+*.keras
+*.h5
+*.npy
+*.model
+
+# Data
+*.csv.bak
+*.xlsx.bak
+*.json.bak
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build files
+dist/
+build/
+*.egg-info/
+
+# Misc
+.DS_Store
+Thumbs.db
+*.pem
+
+# Debug
+.coverage
+coverage.xml
+*.cover
+
+# Docker
+.docker/
+
+# Documentation build
+docs/_build/

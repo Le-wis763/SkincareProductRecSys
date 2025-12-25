@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化妆品推荐系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            color: #667eea;
+            font-weight: 600;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-right: 10px;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .product-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+        }
+        .product-card h5 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .confidence-bar {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #56ab2f 0%, #a8e6cf 100%);
+            transition: width 1s ease-in-out;
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        .loading::after {
+            content: '';
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .alert {
+            border-radius: 10px;
+            margin: 20px 0;
+            padding: 15px;
+        }
+        .nav-tabs {
+            margin-bottom: 20px;
+        }
+        .nav-link {
+            border-radius: 10px 10px 0 0 !important;
+            margin-right: 10px;
+            color: #666;
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border: none !important;
+        }
+        .tab-content {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: scale(1.05);
+        }
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        .stats-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #666;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-pump-soap mr-3"></i>化妆品推荐系统</h1>
+            <p>基于用户特征和偏好，为您推荐最适合的化妆品产品</p>
+        </div>
+
+        <!-- 健康检查和系统状态 -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <i class="fas fa-heartbeat fa-2x"></i>
+                    <div class="stats-number" id="health-status">--</div>
+                    <div class="stats-label">系统状态</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <i class="fas fa-robot fa-2x"></i>
+                    <div class="stats-number" id="model-status">--</div>
+                    <div class="stats-label">模型状态</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <i class="fas fa-memory fa-2x"></i>
+                    <div class="stats-number" id="cache-size">0</div>
+                    <div class="stats-label">缓存大小</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <i class="fas fa-clock fa-2x"></i>
+                    <div class="stats-number" id="response-time">0</div>
+                    <div class="stats-label">响应时间(ms)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能选项卡 -->
+        <ul class="nav nav-tabs" id="main-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="single-tab" data-bs-toggle="tab" data-bs-target="#single-predict" type="button" role="tab" aria-controls="single-predict" aria-selected="true">
+                    <i class="fas fa-user mr-2"></i>个人推荐
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="product-tab" data-bs-toggle="tab" data-bs-target="#product-recommend" type="button" role="tab" aria-controls="product-recommend" aria-selected="false">
+                    <i class="fas fa-shopping-bag mr-2"></i>产品推荐
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="batch-tab" data-bs-toggle="tab" data-bs-target="#batch-predict" type="button" role="tab" aria-controls="batch-predict" aria-selected="false">
+                    <i class="fas fa-users mr-2"></i>批量预测
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="stats-tab" data-bs-toggle="tab" data-bs-target="#model-stats" type="button" role="tab" aria-controls="model-stats" aria-selected="false">
+                    <i class="fas fa-chart-bar mr-2"></i>模型统计
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="main-tabs-content">
+            <!-- 个人推荐选项卡 -->
+            <div class="tab-pane fade show active" id="single-predict" role="tabpanel" aria-labelledby="single-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-user-edit mr-2"></i>个人信息输入</h3>
+                    </div>
+                    <form id="single-predict-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="gender" class="form-label">性别</label>
+                                    <select id="gender" class="form-select" required>
+                                        <option value="">请选择</option>
+                                        <option value="女性">女性</option>
+                                        <option value="男性">男性</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="age" class="form-label">年龄</label>
+                                    <input type="number" id="age" class="form-control" min="1" max="100" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="skin_type" class="form-label">肤质类型</label>
+                                    <select id="skin_type" class="form-select" required>
+                                        <option value="">请选择</option>
+                                        <option value="油性">油性</option>
+                                        <option value="干性">干性</option>
+                                        <option value="中性">中性</option>
+                                        <option value="混合性">混合性</option>
+                                        <option value="敏感性">敏感性</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="budget" class="form-label">预算 (元)</label>
+                                    <input type="number" id="budget" class="form-control" min="0" value="200">
+                                </div>
+                                <div class="form-group">
+                                    <label for="preferred_brands" class="form-label">偏好品牌 (选填)</label>
+                                    <select id="preferred_brands" class="form-select" multiple>
+                                        <option value="SK-II">SK-II</option>
+                                        <option value="La Mer">La Mer</option>
+                                        <option value="Lancôme">Lancôme</option>
+                                        <option value="Estée Lauder">Estée Lauder</option>
+                                        <option value="Shiseido">Shiseido</option>
+                                        <option value="Dior">Dior</option>
+                                        <option value="Chanel">Chanel</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                    <small class="form-text text-muted">按住Ctrl键可多选</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-magic mr-2"></i>获取推荐
+                            </button>
+                            <button type="button" id="clear-cache-btn" class="btn btn-secondary ml-2">
+                                <i class="fas fa-broom mr-2"></i>清空缓存
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 推荐结果 -->
+                <div id="single-result" class="card mt-4" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-star mr-2"></i>推荐结果</h3>
+                    </div>
+                    <div id="single-result-content" class="card-body"></div>
+                </div>
+            </div>
+
+            <!-- 产品推荐选项卡 -->
+            <div class="tab-pane fade" id="product-recommend" role="tabpanel" aria-labelledby="product-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-shopping-basket mr-2"></i>产品推荐</h3>
+                    </div>
+                    <form id="product-recommend-form">
+                        <div class="mb-3">
+                            <label for="product-num" class="form-label">推荐数量</label>
+                            <input type="number" id="product-num" class="form-control" min="1" max="20" value="10">
+                        </div>
+                        <div class="mb-3">
+                            <label for="product-id" class="form-label">产品ID (可选)</label>
+                            <input type="text" id="product-id" class="form-control" placeholder="输入产品ID以获取相似产品推荐">
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-thumbs-up mr-2"></i>获取产品推荐
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 产品推荐结果 -->
+                <div id="product-result" class="card" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-gift mr-2"></i>推荐产品列表</h3>
+                    </div>
+                    <div id="product-result-content" class="row"></div>
+                </div>
+            </div>
+
+            <!-- 批量预测选项卡 -->
+            <div class="tab-pane fade" id="batch-predict" role="tabpanel" aria-labelledby="batch-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-batch-flask mr-2"></i>批量预测</h3>
+                    </div>
+                    <div class="form-group">
+                        <label for="batch-data" class="form-label">批量数据 (JSON格式)</label>
+                        <textarea id="batch-data" class="form-control" rows="10" placeholder="{
+  \"instances\": [
+    {
+      \"gender\": \"Female\",
+      \"age\": 25,
+      \"location\": \"East\",
+      \"income\": 60000,
+      \"spending_score\": 75
+    },
+    {
+      \"gender\": \"Male\",
+      \"age\": 35,
+      \"location\": \"North\",
+      \"income\": 80000,
+      \"spending_score\": 45
+    }
+  ],
+  \"batch_size\": 64,
+  \"use_cache\": true
+}"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input type="checkbox" id="include-sample-data" class="form-check-input">
+                            <label for="include-sample-data" class="form-check-label">使用样例数据</label>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="button" id="batch-predict-btn" class="btn btn-primary">
+                            <i class="fas fa-sync-alt mr-2"></i>执行批量预测
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 批量预测结果 -->
+                <div id="batch-result" class="card" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-table mr-2"></i>批量预测结果</h3>
+                    </div>
+                    <div id="batch-result-content"></div>
+                </div>
+            </div>
+
+            <!-- 模型统计选项卡 -->
+            <div class="tab-pane fade" id="model-stats" role="tabpanel" aria-labelledby="stats-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-line mr-2"></i>模型统计信息</h3>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="button" id="load-stats-btn" class="btn btn-primary">
+                            <i class="fas fa-refresh mr-2"></i>加载统计信息
+                        </button>
+                        <button type="button" id="clear-cache-btn" class="btn btn-secondary">
+                            <i class="fas fa-broom mr-2"></i>清除缓存
+                        </button>
+                    </div>
+                    <div id="model-stats-content" class="mt-4" style="display: none;">
+                        <div class="alert alert-info" role="alert">
+                            <p>正在加载统计信息...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 化妆品推荐系统 - 基于机器学习的个性化推荐</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="public/js/recommender.js"></script>
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化推荐器
+            const recommender = new Recommender();
+            
+            // 更新系统状态
+            recommender.updateSystemStatus();
+            
+            // 每秒更新一次系统状态
+            setInterval(() => {
+                recommender.updateSystemStatus();
+            }, 5000);
+            
+            // 表单提交处理
+            document.getElementById('single-predict-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 显示加载状态
+                const resultContent = document.getElementById('single-result-content');
+                resultContent.innerHTML = '<div class="loading">正在获取推荐 <i class="fas fa-spinner fa-spin ml-2"></i></div>';
+                document.getElementById('single-result').style.display = 'block';
+                
+                // 收集表单数据
+                const userFeatures = {
+                    gender: document.getElementById('gender').value,
+                    age: parseInt(document.getElementById('age').value),
+                    skin_type: document.getElementById('skin_type').value,
+                    budget: parseInt(document.getElementById('budget').value),
+                    preferred_brands: Array.from(document.getElementById('preferred_brands').selectedOptions).map(option => option.value)
+                };
+                
+                // 获取推荐
+                recommender.getPersonalRecommendations(userFeatures)
+                    .then(recommendations => {
+                        // 显示推荐结果
+                        recommender.displayRecommendations(recommendations, 'single-result-content');
+                    })
+                    .catch(error => {
+                        console.error('获取推荐失败:', error);
+                        recommender.showError('single-result-content', '获取推荐失败，请检查网络连接或稍后再试');
+                    });
+            });
+            
+            // 清空缓存按钮
+            document.getElementById('clear-cache-btn').addEventListener('click', function() {
+                const result = recommender.clearCache();
+                if (result.success) {
+                    alert(result.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

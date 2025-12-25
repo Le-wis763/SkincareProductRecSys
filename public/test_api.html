@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化妆品推荐API测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select, input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .results {
+            margin-top: 20px;
+        }
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+        .product-name {
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .product-brand {
+            color: #666;
+        }
+        .error {
+            color: red;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 4px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>化妆品推荐API测试</h1>
+        
+        <div class="form-group">
+            <label for="category">产品类别:</label>
+            <select id="category">
+                <option value="Moisturizer">保湿霜</option>
+                <option value="Cleanser">洁面乳</option>
+                <option value="Treatment">精华液</option>
+                <option value="Serum">精华素</option>
+                <option value="Sun Care">防晒</option>
+                <option value="Eye Cream">眼霜</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>皮肤类型:</label>
+            <div>
+                <label><input type="checkbox" name="skinType" value="Combination"> 混合性</label>
+                <label><input type="checkbox" name="skinType" value="Dry"> 干性</label>
+                <label><input type="checkbox" name="skinType" value="Normal"> 中性</label>
+                <label><input type="checkbox" name="skinType" value="Oily"> 油性</label>
+                <label><input type="checkbox" name="skinType" value="Sensitive"> 敏感性</label>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="limit">推荐数量:</label>
+            <input type="number" id="limit" value="5" min="1" max="20">
+        </div>
+        
+        <button id="getRecommendations">获取推荐</button>
+        
+        <div class="loading" id="loading">加载中...</div>
+        
+        <div id="error" class="error"></div>
+        
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        document.getElementById('getRecommendations').addEventListener('click', async function() {
+            // 获取表单数据
+            const category = document.getElementById('category').value;
+            const skinTypes = Array.from(document.querySelectorAll('input[name="skinType"]:checked'))
+                .map(input => input.value);
+            const limit = document.getElementById('limit').value;
+            
+            // 验证输入
+            if (skinTypes.length === 0) {
+                showError('请至少选择一种皮肤类型');
+                return;
+            }
+            
+            // 准备请求数据
+            const requestData = {
+                skinTypes: skinTypes,
+                category: category,
+                limit: parseInt(limit)
+            };
+            
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('error').innerHTML = '';
+            
+            try {
+                // 调用API
+                console.log('发送请求:', requestData);
+                const response = await fetch('http://localhost:5000/api/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API错误: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('API响应:', data);
+                
+                // 显示结果
+                if (data.recommendations && data.recommendations.length > 0) {
+                    const resultsDiv = document.getElementById('results');
+                    data.recommendations.forEach((product, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'product-card';
+                        card.innerHTML = `
+                            <div class="product-name">${index + 1}. ${product.name}</div>
+                            <div class="product-brand">品牌: ${product.brand}</div>
+                            <div>价格: ¥${product.price}</div>
+                            <div>评分: ${product.rating}/5</div>
+                            <div>适合肤质: ${product.skinTypes.join(', ')}</div>
+                            <div>推荐分数: ${(product.score * 100).toFixed(1)}%</div>
+                        `;
+                        resultsDiv.appendChild(card);
+                    });
+                } else {
+                    document.getElementById('results').innerHTML = '<p>没有找到推荐产品</p>';
+                }
+                
+            } catch (error) {
+                console.error('错误:', error);
+                showError(`获取推荐失败: ${error.message}`);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+        
+        function showError(message) {
+            document.getElementById('error').innerHTML = message;
+        }
+        
+        // 测试健康检查
+        window.addEventListener('load', async function() {
+            try {
+                const healthResponse = await fetch('http://localhost:5000/api/health');
+                const healthData = await healthResponse.json();
+                console.log('健康检查:', healthData);
+            } catch (error) {
+                console.error('健康检查失败:', error);
+            }
+        });
+    </script>
+</body>
+</html>

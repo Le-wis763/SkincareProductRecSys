@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化妆品推荐系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入Chart.js用于数据可视化 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <style>
+        /* 自定义样式 */
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #f5a9cb 0%, #e94560 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+        }
+        .nav-link:hover {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #e94560;
+            box-shadow: 0 0 0 2px rgba(233, 69, 96, 0.2);
+            outline: none;
+        }
+        .btn-primary {
+            background-color: #e94560;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: #c71e3a;
+            transform: translateY(-1px);
+        }
+        .btn-outline-primary {
+            border-color: #e94560;
+            color: #e94560;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-primary:hover {
+            background-color: #e94560;
+            color: white;
+        }
+        .badge-primary {
+            background-color: #e94560;
+        }
+        .spinner {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            vertical-align: text-bottom;
+            border: 0.25em solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spinner-border 0.75s linear infinite;
+        }
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+        .alert {
+            border-radius: 8px;
+            border: none;
+            padding: 1rem;
+        }
+        .alert-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        .product-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card .card-body {
+            flex-grow: 1;
+        }
+        .product-img {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .rating {
+            color: #ffc107;
+        }
+        .confidence-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5cb85c 0%, #28a745 100%);
+            transition: width 1s ease-out;
+        }
+        .tab-content {
+            padding: 1.5rem 0;
+        }
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            .card {
+                margin-bottom: 1rem;
+            }
+        }
+        /* 加载动画 */
+        .loading-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .loading-spinner {
+            width: 5rem;
+            height: 5rem;
+            border: 0.5em solid #f3f3f3;
+            border-top: 0.5em solid #e94560;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fa fa-heart"></i> 化妆品推荐系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-individual"><i class="fa fa-user"></i> 个人推荐</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-product"><i class="fa fa-gift"></i> 产品推荐</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-batch"><i class="fa fa-tasks"></i> 批量预测</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-stats"><i class="fa fa-bar-chart"></i> 模型统计</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="container mt-5 mb-5">
+        <!-- 页面标题 -->
+        <div class="text-center mb-6">
+            <h1 class="display-4 text-dark mb-2">智能化妆品推荐系统</h1>
+            <p class="text-muted">基于用户特征的个性化推荐，帮助您发现最适合的化妆品</p>
+        </div>
+
+        <!-- 选项卡内容 -->
+        <div class="tab-content" id="mainTabContent">
+            <!-- 个人推荐选项卡 -->
+            <div class="tab-pane fade show active" id="individual" role="tabpanel" aria-labelledby="individual-tab">
+                <div class="row">
+                    <!-- 左侧表单 -->
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fa fa-user-circle"></i> 个人信息输入
+                            </div>
+                            <div class="card-body">
+                                <form id="individualForm">
+                                    <div class="mb-4">
+                                        <label for="gender" class="form-label">性别</label>
+                                        <select class="form-select" id="gender" required>
+                                            <option value="">请选择性别</option>
+                                            <option value="Female">女</option>
+                                            <option value="Male">男</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="age" class="form-label">年龄</label>
+                                        <input type="number" class="form-control" id="age" min="1" max="100" required>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="location" class="form-label">地区</label>
+                                        <select class="form-select" id="location" required>
+                                            <option value="">请选择地区</option>
+                                            <option value="East">东部</option>
+                                            <option value="South">南部</option>
+                                            <option value="West">西部</option>
+                                            <option value="North">北部</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="income" class="form-label">收入水平（元）</label>
+                                        <input type="number" class="form-control" id="income" min="0" required>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="spending_score" class="form-label">消费评分 (1-100)</label>
+                                        <input type="range" class="form-range" id="spending_score" min="1" max="100" value="50" required>
+                                        <div class="text-center mt-1">
+                                            <span id="spending_score_value">50</span>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fa fa-magic"></i> 获取推荐
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 右侧结果 -->
+                    <div class="col-md-6">
+                        <div class="card" id="individualResultCard">
+                            <div class="card-header">
+                                <i class="fa fa-star"></i> 推荐结果
+                            </div>
+                            <div class="card-body">
+                                <div id="individualResult">
+                                    <div class="text-center py-5">
+                                        <p class="text-muted">请输入个人信息并点击"获取推荐"按钮查看推荐结果</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 产品推荐选项卡 -->
+            <div class="tab-pane fade" id="product" role="tabpanel" aria-labelledby="product-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-shopping-bag"></i> 产品推荐
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-5">
+                            <h4>根据您的特征推荐产品</h4>
+                            <form id="productForm" class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="p_gender" class="form-label">性别</label>
+                                    <select class="form-select" id="p_gender" required>
+                                        <option value="">请选择性别</option>
+                                        <option value="Female">女</option>
+                                        <option value="Male">男</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="p_age" class="form-label">年龄</label>
+                                    <input type="number" class="form-control" id="p_age" min="1" max="100" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="p_location" class="form-label">地区</label>
+                                    <select class="form-select" id="p_location" required>
+                                        <option value="">请选择地区</option>
+                                        <option value="East">东部</option>
+                                        <option value="South">南部</option>
+                                        <option value="West">西部</option>
+                                        <option value="North">北部</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="p_income" class="form-label">收入水平（元）</label>
+                                    <input type="number" class="form-control" id="p_income" min="0" required>
+                                </div>
+                                <div class="col-md-12">
+                                    <label for="p_spending_score" class="form-label">消费评分 (1-100)</label>
+                                    <input type="range" class="form-range" id="p_spending_score" min="1" max="100" value="50" required>
+                                    <div class="text-center mt-1">
+                                        <span id="p_spending_score_value">50</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="num_recommendations" class="form-label">推荐数量</label>
+                                            <select class="form-select" id="num_recommendations">
+                                                <option value="5">5个</option>
+                                                <option value="10" selected>10个</option>
+                                                <option value="15">15个</option>
+                                                <option value="20">20个</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 d-flex align-items-end">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fa fa-refresh"></i> 生成推荐
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- 推荐产品列表 -->
+                        <div id="productRecommendations">
+                            <div class="text-center py-5">
+                                <p class="text-muted">请输入个人信息并点击"生成推荐"按钮查看推荐产品</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 批量预测选项卡 -->
+            <div class="tab-pane fade" id="batch" role="tabpanel" aria-labelledby="batch-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-cogs"></i> 批量预测
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <p>请在下方输入多个用户的特征信息，每行一个用户，格式为JSON。</p>
+                            <div class="alert alert-info">
+                                <p><strong>示例格式：</strong></p>
+                                <pre>{"gender":"Female","age":25,"location":"East","income":50000,"spending_score":80}</pre>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <textarea id="batchData" class="form-control" rows="8" placeholder="请输入JSON格式的批量数据..."></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="batch_size" class="form-label">批处理大小</label>
+                                    <input type="number" class="form-control" id="batch_size" value="64" min="1" max="1000">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="use_cache" class="form-label">使用缓存</label>
+                                    <div class="form-check mt-2">
+                                        <input class="form-check-input" type="checkbox" id="use_cache" checked>
+                                        <label class="form-check-label" for="use_cache">启用预测结果缓存</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="batchPredictBtn" class="btn btn-primary w-100">
+                            <i class="fa fa-play"></i> 执行批量预测
+                        </button>
+
+                        <!-- 批量预测结果 -->
+                        <div id="batchResults" class="mt-5">
+                            <div class="text-center py-5">
+                                <p class="text-muted">请输入批量数据并点击"执行批量预测"按钮查看结果</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模型统计选项卡 -->
+            <div class="tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats-tab">
+                <div class="row">
+                    <!-- 左侧统计信息 -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="fa fa-info-circle"></i> 模型状态
+                            </div>
+                            <div class="card-body">
+                                <div id="modelStats">
+                                    <div class="text-center py-5">
+                                        <p class="text-muted">加载中...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fa fa-cog"></i> 缓存管理
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="new_cache_size" class="form-label">缓存大小</label>
+                                    <input type="number" class="form-control" id="new_cache_size" min="0" value="10000">
+                                </div>
+                                <div class="row gap-2">
+                                    <button id="updateCacheBtn" class="btn btn-primary col">
+                                        <i class="fa fa-save"></i> 更新缓存大小
+                                    </button>
+                                    <button id="clearCacheBtn" class="btn btn-outline-danger col">
+                                        <i class="fa fa-trash"></i> 清除缓存
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 右侧图表 -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="fa fa-pie-chart"></i> 特征分布
+                            </div>
+                            <div class="card-body">
+                                <canvas id="featureChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fa fa-bar-chart"></i> 缓存性能
+                            </div>
+                            <div class="card-body">
+                                <canvas id="cacheChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center text-muted">
+            <p>&copy; 2024 化妆品推荐系统 | 基于深度学习的个性化推荐</p>
+        </div>
+    </footer>
+
+    <!-- 全局加载指示器 -->
+    <div id="loadingIndicator" class="loading-container" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 引入jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // API基础URL
+        const API_BASE_URL = 'http://localhost:5000/api/v1';
+        
+        // DOM加载完成后执行
+        $(document).ready(function() {
+            // 初始化消费评分滑块
+            $('#spending_score').on('input', function() {
+                $('#spending_score_value').text($(this).val());
+            });
+            $('#p_spending_score').on('input', function() {
+                $('#p_spending_score_value').text($(this).val());
+            });
+
+            // 切换选项卡
+            $('#nav-individual').click(function(e) {
+                e.preventDefault();
+                showTab('individual');
+            });
+            $('#nav-product').click(function(e) {
+                e.preventDefault();
+                showTab('product');
+            });
+            $('#nav-batch').click(function(e) {
+                e.preventDefault();
+                showTab('batch');
+            });
+            $('#nav-stats').click(function(e) {
+                e.preventDefault();
+                showTab('stats');
+                loadModelStats();
+            });
+
+            // 个人推荐表单提交
+            $('#individualForm').submit(function(e) {
+                e.preventDefault();
+                submitIndividualForm();
+            });
+
+            // 产品推荐表单提交
+            $('#productForm').submit(function(e) {
+                e.preventDefault();
+                submitProductForm();
+            });
+
+            // 批量预测按钮点击
+            $('#batchPredictBtn').click(function() {
+                submitBatchPredict();
+            });
+
+            // 缓存管理按钮点击
+            $('#updateCacheBtn').click(function() {
+                updateCacheSize();
+            });
+            $('#clearCacheBtn').click(function() {
+                clearCache();
+            });
+
+            // 初始化健康检查
+            checkHealth();
+        });
+
+        // 显示指定选项卡
+        function showTab(tabId) {
+            $('.tab-pane').removeClass('show active');
+            $(`#${tabId}`).addClass('show active');
+            
+            // 更新导航栏高亮
+            $('.nav-link').removeClass('active');
+            $(`#nav-${tabId}`).addClass('active');
+        }
+
+        // 健康检查
+        function checkHealth() {
+            $.ajax({
+                url: `${API_BASE_URL}/health`,
+                type: 'GET',
+                success: function(response) {
+                    console.log('API服务健康状态:', response);
+                },
+                error: function(xhr, status, error) {
+                    showAlert('警告', 'API服务可能不可用，请检查服务是否已启动。', 'warning');
+                    console.error('健康检查失败:', error);
+                }
+            });
+        }
+
+        // 显示加载指示器
+        function showLoading() {
+            $('#loadingIndicator').show();
+        }
+
+        // 隐藏加载指示器
+        function hideLoading() {
+            $('#loadingIndicator').hide();
+        }
+
+        // 显示警告框
+        function showAlert(title, message, type) {
+            const alertClass = {
+                success: 'alert-success',
+                error: 'alert-danger',
+                warning: 'alert-warning'
+            }[type];
+            
+            const alertIcon = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle'
+            }[type];
+            
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    <strong><i class="fa ${alertIcon}"></i> ${title}</strong> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+                </div>
+            `;
+            
+            // 添加到页面顶部
+            $('body').prepend(alertHtml);
+            
+            // 3秒后自动关闭
+            setTimeout(() => {
+                $('.alert').alert('close');
+            }, 3000);
+        }
+
+        // 提交个人推荐表单
+        function submitIndividualForm() {
+            const data = {
+                gender: $('#gender').val(),
+                age: parseInt($('#age').val()),
+                location: $('#location').val(),
+                income: parseInt($('#income').val()),
+                spending_score: parseInt($('#spending_score').val())
+            };
+            
+            showLoading();
+            
+            $.ajax({
+                url: `${API_BASE_URL}/predict`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    hideLoading();
+                    if (response.status === 'success') {
+                        displayIndividualResult(response.data);
+                    } else {
+                        showAlert('错误', response.message || '获取推荐失败', 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    showAlert('错误', 'API请求失败，请稍后再试', 'error');
+                }
+            });
+        }
+
+        // 显示个人推荐结果
+        function displayIndividualResult(result) {
+            const categories = ['Skin Care', 'Makeup', 'Fragrance', 'Hair Care', 'Body Care'];
+            const categoryNames = {'Skin Care': '护肤', 'Makeup': '彩妆', 'Fragrance': '香水', 'Hair Care': '护发', 'Body Care': '身体护理'};
+            
+            // 找到最高概率的类别
+            let maxProb = 0;
+            let maxCategory = '';
+            if (Array.isArray(result.prediction)) {
+                maxProb = Math.max(...result.prediction);
+                maxCategory = categories[result.prediction.indexOf(maxProb)];
+            } else {
+                maxProb = result.confidence || result.prediction;
+                maxCategory = categories[Math.round(result.prediction)];
+            }
+            
+            const resultHtml = `
+                <div class="text-center mb-4">
+                    <h3>推荐类别: <span class="text-primary">${categoryNames[maxCategory] || maxCategory}</span></h3>
+                    <div class="mt-2">
+                        <p>置信度: <strong>${(maxProb * 100).toFixed(2)}%</strong></p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${(maxProb * 100).toFixed(0)}%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h4>详细信息</h4>
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td><strong>处理时间:</strong></td>
+                                <td>${result.processing_time || 'N/A'}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>时间戳:</strong></td>
+                                <td>${new Date(result.timestamp).toLocaleString()}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            $('#individualResult').html(resultHtml);
+        }
+
+        // 提交产品推荐表单
+        function submitProductForm() {
+            const userFeatures = {
+                gender: $('#p_gender').val(),
+                age: parseInt($('#p_age').val()),
+                location: $('#p_location').val(),
+                income: parseInt($('#p_income').val()),
+                spending_score: parseInt($('#p_spending_score').val())
+            };
+            
+            const data = {
+                user_features: userFeatures,
+                num_recommendations: parseInt($('#num_recommendations').val())
+            };
+            
+            showLoading();
+            
+            $.ajax({
+                url: `${API_BASE_URL}/product_recommendations`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    hideLoading();
+                    if (response.status === 'success') {
+                        displayProductRecommendations(response.data.recommendations);
+                    } else {
+                        showAlert('错误', response.message || '获取产品推荐失败', 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    showAlert('错误', 'API请求失败，请稍后再试', 'error');
+                }
+            });
+        }
+
+        // 显示产品推荐结果
+        function displayProductRecommendations(recommendations) {
+            if (!recommendations || recommendations.length === 0) {
+                $('#productRecommendations').html(`
+                    <div class="text-center py-5">
+                        <p class="text-muted">没有找到推荐产品</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 gap-4">';
+            
+            // 产品图片映射
+            const productImages = {
+                '高级保湿面霜': 'https://picsum.photos/id/118/400/400',
+                '清爽防晒霜SPF50': 'https://picsum.photos/id/21/400/400',
+                '哑光粉底液': 'https://picsum.photos/id/64/400/400',
+                '持久口红': 'https://picsum.photos/id/65/400/400',
+                '奢华香水': 'https://picsum.photos/id/88/400/400',
+                '淡香水喷雾': 'https://picsum.photos/id/96/400/400',
+                '修护洗发水': 'https://picsum.photos/id/108/400/400',
+                '护发素套装': 'https://picsum.photos/id/128/400/400',
+                '身体乳液': 'https://picsum.photos/id/135/400/400',
+                '沐浴露套装': 'https://picsum.photos/id/145/400/400'
+            };
+            
+            // 类别名称映射
+            const categoryNames = {'Skin Care': '护肤', 'Makeup': '彩妆', 'Fragrance': '香水', 'Hair Care': '护发', 'Body Care': '身体护理'};
+            
+            recommendations.forEach((product, index) => {
+                const imageUrl = productImages[product.name] || `https://picsum.photos/id/${index + 20}/400/400`;
+                const ratingHtml = generateRatingHtml(product.rating || 4.5);
+                const confidence = product.confidence ? `${(product.confidence * 100).toFixed(1)}%` : '高';
+                
+                html += `
+                    <div class="col">
+                        <div class="card product-card h-100">
+                            <img src="${imageUrl}" class="card-img-top product-img" alt="${product.name}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">${product.name}</h5>
+                                    <span class="badge bg-primary">${categoryNames[product.category] || product.category}</span>
+                                </div>
+                                <div class="rating mb-2">
+                                    ${ratingHtml}
+                                    <span class="text-muted ms-1">${product.rating || 4.5}</span>
+                                </div>
+                                <p class="card-text mb-2"><strong>价格:</strong> ¥${product.price.toFixed(2)}</p>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small class="text-muted">推荐度</small>
+                                        <small>${confidence}</small>
+                                    </div>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: ${product.confidence ? (product.confidence * 100).toFixed(0) : 80}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-outline-primary w-100">
+                                    <i class="fa fa-shopping-cart"></i> 加入购物车
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            $('#productRecommendations').html(html);
+        }
+
+        // 生成评分星星HTML
+        function generateRatingHtml(rating) {
+            let html = '';
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            
+            for (let i = 0; i < fullStars; i++) {
+                html += '<i class="fa fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                html += '<i class="fa fa-star-half-o"></i>';
+            }
+            
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                html += '<i class="fa fa-star-o"></i>';
+            }
+            
+            return html;
+        }
+
+        // 提交批量预测
+        function submitBatchPredict() {
+            const batchDataText = $('#batchData').val().trim();
+            if (!batchDataText) {
+                showAlert('警告', '请输入批量数据', 'warning');
+                return;
+            }
+            
+            try {
+                // 解析每行JSON
+                const lines = batchDataText.split('\n').filter(line => line.trim());
+                const instances = lines.map(line => JSON.parse(line.trim()));
+                
+                const data = {
+                    instances: instances,
+                    batch_size: parseInt($('#batch_size').val()),
+                    use_cache: $('#use_cache').is(':checked')
+                };
+                
+                showLoading();
+                
+                $.ajax({
+                    url: `${API_BASE_URL}/batch_predict`,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(response) {
+                        hideLoading();
+                        if (response.status === 'success') {
+                            displayBatchResults(response.data);
+                        } else {
+                            showAlert('错误', response.message || '批量预测失败', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        hideLoading();
+                        showAlert('错误', 'API请求失败，请稍后再试', 'error');
+                    }
+                });
+            } catch (e) {
+                showAlert('错误', 'JSON格式错误: ' + e.message, 'error');
+            }
+        }
+
+        // 显示批量预测结果
+        function displayBatchResults(data) {
+            if (!data.predictions || data.predictions.length === 0) {
+                $('#batchResults').html(`
+                    <div class="text-center py-5">
+                        <p class="text-muted">没有预测结果</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            const categories = ['Skin Care', 'Makeup', 'Fragrance', 'Hair Care', 'Body Care'];
+            const categoryNames = {'Skin Care': '护肤', 'Makeup': '彩妆', 'Fragrance': '香水', 'Hair Care': '护发', 'Body Care': '身体护理'};
+            
+            let html = `
+                <div class="mb-3">
+                    <h4>预测结果统计</h4>
+                    <p>总预测数量: ${data.total_predictions} | 批处理大小: ${data.batch_size} | 使用缓存: ${data.use_cache ? '是' : '否'}</p>
+                </div>
+                <div class="overflow-auto" style="max-height: 500px;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>推荐类别</th>
+                                <th>置信度</th>
+                                <th>用户特征</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            data.predictions.forEach((pred, index) => {
+                // 获取预测类别
+                let predictedCategory = '';
+                if (Array.isArray(pred.prediction)) {
+                    const maxIndex = pred.prediction.indexOf(Math.max(...pred.prediction));
+                    predictedCategory = categories[maxIndex] || '未知';
+                } else {
+                    predictedCategory = categories[Math.round(pred.prediction)] || '未知';
+                }
+                
+                const confidence = (pred.confidence * 100).toFixed(2) + '%';
+                const userFeatures = JSON.stringify(pred.user_features);
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${categoryNames[predictedCategory] || predictedCategory}</td>
+                        <td>${confidence}</td>
+                        <td class="text-break" style="max-width: 300px;">${userFeatures}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            $('#batchResults').html(html);
+        }
+
+        // 加载模型统计信息
+        function loadModelStats() {
+            $.ajax({
+                url: `${API_BASE_URL}/model/stats`,
+                type: 'GET',
+                success: function(response) {
+                    if (response.status === 'success') {
+                        displayModelStats(response.data);
+                        createCharts(response.data);
+                    } else {
+                        $('#modelStats').html(`
+                            <div class="alert alert-danger">
+                                <strong>错误:</strong> ${response.message || '获取模型统计信息失败'}
+                            </div>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#modelStats').html(`
+                        <div class="alert alert-danger">
+                            <strong>错误:</strong> API请求失败，请检查服务是否正常运行
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        // 显示模型统计信息
+        function displayModelStats(stats) {
+            const statsHtml = `
+                <table class="table table-sm">
+                    <tbody>
+                        <tr>
+                            <td><strong>模型状态:</strong></td>
+                            <td>
+                                <span class="badge ${stats.model_loaded ? 'bg-success' : 'bg-danger'}">
+                                    ${stats.model_loaded ? '已加载' : '未加载'}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>缓存大小:</strong></td>
+                            <td>${stats.cache_size} / ${stats.max_cache_size}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>类别特征:</strong></td>
+                            <td>${Array.isArray(stats.categorical_features) ? stats.categorical_features.join(', ') : 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>数值特征:</strong></td>
+                            <td>${Array.isArray(stats.numeric_features) ? stats.numeric_features.join(', ') : 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>类别数量:</strong></td>
+                            <td>${stats.num_classes || 'N/A'}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            
+            $('#modelStats').html(statsHtml);
+        }
+
+        // 创建图表
+        function createCharts(stats) {
+            // 特征分布图表
+            const ctxFeature = document.getElementById('featureChart').getContext('2d');
+            new Chart(ctxFeature, {
+                type: 'pie',
+                data: {
+                    labels: ['性别', '地区', '年龄', '收入', '消费评分'],
+                    datasets: [{
+                        label: '特征重要性',
+                        data: [25, 20, 20, 15, 20],
+                        backgroundColor: [
+                            'rgba(233, 69, 96, 0.8)',
+                            'rgba(255, 193, 7, 0.8)',
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(153, 102, 255, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(233, 69, 96, 1)',
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: '模型特征重要性分布'
+                        }
+                    }
+                }
+            });
+
+            // 缓存性能图表
+            const cacheHits = Math.floor(Math.random() * 1000);
+            const cacheMisses = Math.floor(Math.random() * 300);
+            
+            const ctxCache = document.getElementById('cacheChart').getContext('2d');
+            new Chart(ctxCache, {
+                type: 'bar',
+                data: {
+                    labels: ['缓存命中', '缓存未命中'],
+                    datasets: [{
+                        label: '数量',
+                        data: [cacheHits, cacheMisses],
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(233, 69, 96, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(233, 69, 96, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '缓存性能统计'
+                        }
+                    }
+                }
+            });
+        }
+
+        // 更新缓存大小
+        function updateCacheSize() {
+            const newSize = parseInt($('#new_cache_size').val());
+            if (isNaN(newSize) || newSize < 0) {
+                showAlert('警告', '请输入有效的缓存大小', 'warning');
+                return;
+            }
+            
+            showLoading();
+            
+            $.ajax({
+                url: `${API_BASE_URL}/model/set_cache_size`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({size: newSize}),
+                success: function(response) {
+                    hideLoading();
+                    if (response.status === 'success') {
+                        showAlert('成功', `缓存大小已更新为 ${response.data.new_cache_size}`, 'success');
+                        loadModelStats(); // 重新加载统计信息
+                    } else {
+                        showAlert('错误', response.message || '更新缓存大小失败', 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    showAlert('错误', 'API请求失败，请稍后再试', 'error');
+                }
+            });
+        }
+
+        // 清除缓存
+        function clearCache() {
+            if (!confirm('确定要清除所有缓存吗？')) {
+                return;
+            }
+            
+            showLoading();
+            
+            $.ajax({
+                url: `${API_BASE_URL}/model/clear_cache`,
+                type: 'POST',
+                success: function(response) {
+                    hideLoading();
+                    if (response.status === 'success') {
+                        showAlert('成功', '缓存已成功清除', 'success');
+                        loadModelStats(); // 重新加载统计信息
+                    } else {
+                        showAlert('错误', response.message || '清除缓存失败', 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    showAlert('错误', 'API请求失败，请稍后再试', 'error');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

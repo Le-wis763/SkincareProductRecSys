@@ -1,0 +1,72 @@
+{
+  "RandomForest": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "train_f1": 1.0,
+    "test_f1": 1.0,
+    "train_time": 0.22611522674560547
+  },
+  "GradientBoosting": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "train_f1": 1.0,
+    "test_f1": 1.0,
+    "train_time": 1.951162338256836
+  },
+  "AdaBoost": {
+    "train_accuracy": 0.3491928632115548,
+    "test_accuracy": 0.34915254237288135,
+    "train_f1": 0.18202138095437304,
+    "test_f1": 0.18208609225558378,
+    "train_time": 0.1612541675567627
+  },
+  "LogisticRegression": {
+    "train_accuracy": 0.36703483432455397,
+    "test_accuracy": 0.3389830508474576,
+    "train_f1": 0.34929140848178103,
+    "test_f1": 0.3138556701875872,
+    "train_time": 0.039450883865356445
+  },
+  "SVC": {
+    "train_accuracy": 0.5318606627017842,
+    "test_accuracy": 0.535593220338983,
+    "train_f1": 0.5245190245034611,
+    "test_f1": 0.5202646269066286,
+    "train_time": 0.3968329429626465
+  },
+  "KNN": {
+    "train_accuracy": 0.7391673746813934,
+    "test_accuracy": 0.6271186440677966,
+    "train_f1": 0.7397886144034045,
+    "test_f1": 0.6296785891786333,
+    "train_time": 0.003486156463623047
+  },
+  "GaussianNB": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "train_f1": 1.0,
+    "test_f1": 1.0,
+    "train_time": 0.0040242671966552734
+  },
+  "LDA": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "train_f1": 1.0,
+    "test_f1": 1.0,
+    "train_time": 0.10509538650512695
+  },
+  "HardVoting": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "train_f1": 1.0,
+    "test_f1": 1.0,
+    "train_time": 2.8152401447296143
+  },
+  "SoftVoting": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "train_f1": 1.0,
+    "test_f1": 1.0,
+    "train_time": 2.9194066524505615
+  }
+}
